@@ -37,6 +37,11 @@ jobs:
           swiftc -O -o axdump AXDump.swift
           swiftc -O -o glassref GlassRef.swift
 
+      - name: A local album
+        run: |
+          python3 -m pip install --user --quiet mutagen
+          python3 tools/macos-reference/tracks.py tools/macos-reference/tracks
+
       - name: Glass
         run: bash tools/macos-reference/glass.sh "$RUNNER_TEMP/ref"
 

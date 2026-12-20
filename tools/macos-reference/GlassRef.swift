@@ -37,15 +37,48 @@ final class PatternView: NSView {
     }
 }
 
-let inputKeys = ["inputRadius", "inputAmount", "inputColorMatrix", "inputNormalizeEdges", "inputHardEdges",
-                 "inputQuality", "inputIntermediateBitDepth", "inputDither", "inputBias", "inputScale", "inputColor",
-                 "inputColor0", "inputColor1", "inputBackgroundColor", "inputAngle", "inputOffset", "inputHeight",
-                 "inputCurvature", "inputDisplacement", "inputReversed", "inputThreshold", "inputPower", "inputCenter",
-                 "inputGamma", "inputEdgeMode", "inputValues", "inputPoints", "inputSourceSublayerName",
-                 "inputNormalizeEdgesTransparent", "inputMaskImage", "inputLuminance", "inputSaturation",
-                 "inputBrightness", "inputContrast", "inputGain", "inputExposure", "inputTintColor", "inputWidth",
-                 "inputSigma", "inputSpread", "inputStrength", "inputOpacity", "inputZoom", "inputDepth",
-                 "inputGaussianRadius", "inputEffectHeight", "inputBlurRadius", "inputCornerRadius", "inputMode"]
+let inputKeys = ["inputAberrationAmount", "inputAberrationAngle", "inputAberrationHeight", "inputAberrationOffset",
+                 "inputAdaptive", "inputAddColor", "inputAddWhite", "inputAllowsGroup", "inputAlphaValues",
+                 "inputAmount", "inputAngle", "inputAspectRatio", "inputBackColor0", "inputBackColor1",
+                 "inputBackEnabled", "inputBackdropAware", "inputBackgroundColor", "inputBias", "inputBleedAmount",
+                 "inputBleedBlurRadius", "inputBleedColorMatrixBlack", "inputBleedColorMatrixFillColor",
+                 "inputBleedColorMatrixSaturation", "inputBleedColorMatrixWhite", "inputBleedDarkenBlend",
+                 "inputBleedDistance0", "inputBleedDistance1", "inputBleedHeight", "inputBleedOpacity",
+                 "inputBlueOffset", "inputBlueValues", "inputBlurDistance0", "inputBlurDistance1",
+                 "inputBlurDistance2", "inputBlurDistance3", "inputBlurDistance4", "inputBlurFillBlurRadius",
+                 "inputBlurFillDarkenOpacity", "inputBlurFillLightenOpacity", "inputBlurFillNormalOpacity",
+                 "inputBlurOpacity0", "inputBlurOpacity1", "inputBlurOpacity2", "inputBlurOpacity3",
+                 "inputBlurOpacity4", "inputBlurRadius", "inputBounds", "inputBrightness", "inputCenter",
+                 "inputClamp", "inputClampPreserveHue", "inputColor", "inputColor0", "inputColor1", "inputColorMap",
+                 "inputColorMatrix", "inputContrast", "inputCornerRadius", "inputCurvature", "inputDepth",
+                 "inputDisplacement", "inputDisplayInvertAware", "inputDither", "inputEdgeEnd", "inputEdgeMode",
+                 "inputEdgeOpacityEnd", "inputEdgeOpacityStart", "inputEdgeStart", "inputEffectHeight", "inputEnd",
+                 "inputEndAngle", "inputExposure", "inputExtendEdges", "inputFaceColorMatrixBlack",
+                 "inputFaceColorMatrixFillColor", "inputFaceColorMatrixMaxLuma", "inputFaceColorMatrixMaxLumaSDR",
+                 "inputFaceColorMatrixSaturation", "inputFaceColorMatrixWhite", "inputFaceOpacity", "inputFade",
+                 "inputFrontColor", "inputFrontEnabled", "inputGain", "inputGamma", "inputGaussianRadius",
+                 "inputGreenOffset", "inputGreenValues", "inputHSVSpace", "inputHardEdges", "inputHeight",
+                 "inputInnerRefractionAmount", "inputInnerRefractionHeight", "inputIntermediateBitDepth",
+                 "inputKeyFillHighlightAmount", "inputKeyFillHighlightAngle", "inputKeyFillHighlightColorBias",
+                 "inputKeyFillHighlightEffectOffset", "inputKeyFillHighlightHeight", "inputKeyFillHighlightSpread",
+                 "inputKeyFillHighlightSpreadSDR", "inputLinear", "inputLuminance", "inputMaskImage",
+                 "inputMaxHeadroom", "inputMode", "inputNormalizeEdges", "inputNormalizeEdgesTransparent",
+                 "inputOffset", "inputOpacity", "inputOuterRefractionAmount", "inputOuterRefractionHeight",
+                 "inputOverlayOpacity", "inputPoints", "inputPower", "inputPremultipliedValues", "inputQuality",
+                 "inputRadius", "inputRedOffset", "inputRedValues", "inputRefractionAmount", "inputRefractionAngle",
+                 "inputRefractionDistance0", "inputRefractionDistance1", "inputRefractionHeight",
+                 "inputRefractionOffset", "inputRefractionOpacity", "inputReversed", "inputRingShadowBlurRadius",
+                 "inputRingShadowMask", "inputRingShadowOffset", "inputRingShadowOpacity",
+                 "inputRingShadowStrokeWidth", "inputSDRGradientDistance0", "inputSDRGradientDistance1",
+                 "inputSDRHoldingToneEnabled", "inputSDRHoldingToneWhite", "inputSDRShadowOpacity",
+                 "inputSaturation", "inputScale", "inputShadowAmount", "inputShadowBlurRadius", "inputShadowBounds",
+                 "inputShadowColor", "inputShadowColorMatrixBlack", "inputShadowColorMatrixFillColor",
+                 "inputShadowColorMatrixSaturation", "inputShadowColorMatrixWhite", "inputShadowDistanceOffset",
+                 "inputShadowHeight", "inputShadowOffset", "inputShadowOpacity", "inputShadowRadius",
+                 "inputShadowVibrancyContribution", "inputSigma", "inputSourceSublayerName", "inputSpread",
+                 "inputStart", "inputStartAngle", "inputStrength", "inputThreshold", "inputTime", "inputTintColor",
+                 "inputUseP3Space", "inputValues", "inputValuesTransparent", "inputWidth", "inputZeroFillEdges",
+                 "inputZoom"]
 
 func flat(_ value: Any) -> String {
     if let number = value as? NSNumber { return number.stringValue }
@@ -134,6 +167,16 @@ func dump(_ layer: CALayer, depth: Int, root: CALayer, into out: inout String) {
     if cls.contains("Backdrop") || cls.contains("SDF") || cls.contains("Glass") || cls.contains("Portal") ||
         cls.contains("Material") || cls.contains("Shape") {
         out += properties(of: layer, pad: pad + "  ")
+    }
+    if cls.contains("SDF") {
+        for key in ["effect", "effects", "highlightEffect", "shadowEffect", "fillEffect"] {
+            guard layer.responds(to: NSSelectorFromString(key)), let value = layer.value(forKey: key) else { continue }
+            let objects: [Any] = (value as? [Any]) ?? [value]
+            for object in objects {
+                out += "\(pad)  \(key): \(type(of: object))\n"
+                if let effect = object as? NSObject { out += properties(of: effect, pad: pad + "    ") }
+            }
+        }
     }
     if let mask = layer.mask {
         out += "\(pad)  mask:\n"

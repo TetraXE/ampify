@@ -39,6 +39,25 @@ sleep 2
 
 shot home
 "$ax" select $B '^Home$' >/dev/null 2>&1 && sleep 3 && shot home-selected
+
+# A local album: Music adds the files to the library and plays the first, which fills the player.
+if [ -d "$tools/tracks" ] && [ "$mode" = light ]; then
+  open -a Music "$tools"/tracks/*.m4a
+  sleep 10
+fi
+"$ax" press $B '^(Not Now|Continue|OK|Done|Close)$' >/dev/null 2>&1 || true
+shot playing
+if "$ax" select $B '^Albums$' >/dev/null 2>&1; then
+  sleep 4
+  shot albums
+  if "$ax" press $B '^Reference' >/dev/null 2>&1 || "$ax" select $B '^Reference' >/dev/null 2>&1; then
+    sleep 4
+    shot album
+    "$ax" select $B '^Crissy Field' >/dev/null 2>&1 && sleep 2 && shot album-selected
+  fi
+fi
+"$ax" select $B '^Songs$' >/dev/null 2>&1 && sleep 4 && shot songs
+"$ax" select $B '^Artists$' >/dev/null 2>&1 && sleep 4 && shot artists
 "$ax" select $B '^New$' >/dev/null 2>&1 && sleep 4 && shot new
 "$ax" select $B '^Search$' >/dev/null 2>&1 && sleep 4 && shot search
 if "$ax" search $B 'Cruel World Holly Humberstone' >/dev/null 2>&1; then
