@@ -39,8 +39,9 @@ jobs:
 
       - name: A local album
         run: |
-          python3 -m pip install --user --quiet mutagen
-          python3 tools/macos-reference/tracks.py tools/macos-reference/tracks
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet mutagen
+          "$RUNNER_TEMP/venv/bin/python" tools/macos-reference/tracks.py tools/macos-reference/tracks
 
       - name: Glass
         run: bash tools/macos-reference/glass.sh "$RUNNER_TEMP/ref"
