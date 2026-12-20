@@ -85,7 +85,7 @@ func properties(of object: NSObject, pad: String) -> String {
             for index in 0..<Int(count) {
                 let property = list[index]
                 let name = String(cString: property_getName(property))
-                let attributes = String(cString: property_getAttributes(property) ?? "")
+                let attributes = property_getAttributes(property).map { String(cString: $0) } ?? ""
                 let simple = attributes.hasPrefix("Td") || attributes.hasPrefix("Tf") || attributes.hasPrefix("Ti") ||
                     attributes.hasPrefix("Tq") || attributes.hasPrefix("TB") || attributes.hasPrefix("Tc") ||
                     attributes.hasPrefix("TQ") || attributes.hasPrefix("TI") || attributes.hasPrefix("T{") ||
