@@ -31,10 +31,10 @@ shot() {
 shot first
 # The first launch's welcome, offers and notices.
 for _ in 1 2 3 4 5 6; do
-  "$ax" press $B '^(Continue|Not Now|Agree|OK|Get Started|Close|Done|Skip|No Thanks|Later|Dismiss)$' >/dev/null 2>&1 || break
+  "$ax" press $B '^(Start Listening|Continue|Not Now|Agree|OK|Get Started|Close|Done|Skip|No Thanks|Later|Dismiss|Allow)$' >/dev/null 2>&1 || break
   sleep 2
 done
-"$ax" frame $B 80 40 1180 760 || true
+"$ax" frame $B 80 40 1180 664 || true
 sleep 2
 
 shot home

@@ -21,6 +21,16 @@ jobs:
           sw_vers
           system_profiler SPDisplaysDataType | grep -E 'Resolution|Retina|UI Looks' || true
 
+      # The image turns Reduce transparency (and Reduce motion) on, which draws the glass nearly opaque: the defaults
+      # of a Mac are taken back. The Liquid Glass slider (NSGlassTintAmount) stays at the system's default.
+      - name: A Mac's own accessibility defaults
+        run: |
+          defaults write com.apple.universalaccess reduceTransparency -bool false
+          defaults write com.apple.universalaccess reduceMotion -bool false
+          defaults read com.apple.universalaccess 2>&1 | grep -i -E 'reduce|contrast|differentiate' || true
+          echo "NSGlassTintAmount: $(defaults read -g NSGlassTintAmount 2>&1)"
+          echo "NSGlassDiffusionSetting: $(defaults read -g NSGlassDiffusionSetting 2>&1)"
+
       - name: Build the tools
         working-directory: tools/macos-reference
         run: |

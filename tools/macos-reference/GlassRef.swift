@@ -254,7 +254,12 @@ final class Delegate: NSObject, NSApplicationDelegate, NSTableViewDataSource, NS
     }
 
     func write() {
-        var layers = "glassref on \(ProcessInfo.processInfo.operatingSystemVersionString), appearance \(appearanceName)\n"
+        let workspace = NSWorkspace.shared
+        var layers = "glassref on \(ProcessInfo.processInfo.operatingSystemVersionString), appearance \(appearanceName), "
+            + "reduceTransparency \(workspace.accessibilityDisplayShouldReduceTransparency), "
+            + "increaseContrast \(workspace.accessibilityDisplayShouldIncreaseContrast), "
+            + "glassTint \(UserDefaults.standard.object(forKey: "NSGlassTintAmount") ?? "default"), "
+            + "key \(NSApp.keyWindow?.title ?? "none")\n"
         var list = ""
         for (name, window) in windows {
             list += "\(name) \(window.windowNumber)\n"
