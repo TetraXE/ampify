@@ -1,0 +1,45 @@
+# macOS 27's own Liquid Glass and Music app, read on GitHub's macOS 27 runner, as a reference for the Golden Gate theme.
+# The results stay one day as an artifact and are not kept in the repository.
+name: macOS 27 reference
+
+on:
+  push:
+    branches: [macos27-reference]
+
+permissions:
+  contents: read
+
+jobs:
+  reference:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System
+        run: |
+          sw_vers
+          system_profiler SPDisplaysDataType | grep -E 'Resolution|Retina|UI Looks' || true
+
+      - name: Build the tools
+        working-directory: tools/macos-reference
+        run: |
+          swiftc -O -o axdump AXDump.swift
+          swiftc -O -o glassref GlassRef.swift
+
+      - name: Glass
+        run: bash tools/macos-reference/glass.sh "$RUNNER_TEMP/ref"
+
+      - name: Music, light
+        run: bash tools/macos-reference/music.sh light "$RUNNER_TEMP/ref"
+
+      - name: Music, dark
+        run: bash tools/macos-reference/music.sh dark "$RUNNER_TEMP/ref"
+
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos27-reference
+          path: ${{ runner.temp }}/ref
+          retention-days: 1
