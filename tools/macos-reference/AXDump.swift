@@ -30,10 +30,16 @@ func text(_ element: AXUIElement, _ name: String) -> String? {
     return nil
 }
 
-func axValue<T>(_ element: AXUIElement, _ name: String, _ type: AXValueType, _ empty: T) -> T? {
+func point(_ element: AXUIElement, _ name: String) -> CGPoint? {
     guard let value = attribute(element, name), CFGetTypeID(value) == AXValueGetTypeID() else { return nil }
-    var result = empty
-    return AXValueGetValue(value as! AXValue, type, &result) ? result : nil
+    var result = CGPoint.zero
+    return AXValueGetValue(value as! AXValue, .cgPoint, &result) ? result : nil
+}
+
+func size(_ element: AXUIElement, _ name: String) -> CGSize? {
+    guard let value = attribute(element, name), CFGetTypeID(value) == AXValueGetTypeID() else { return nil }
+    var result = CGSize.zero
+    return AXValueGetValue(value as! AXValue, .cgSize, &result) ? result : nil
 }
 
 func children(_ element: AXUIElement) -> [AXUIElement] {
@@ -97,11 +103,11 @@ func describe(_ element: AXUIElement, depth: Int) -> [String: Any] {
         if let string = value as? String { node["AXValue"] = String(string.prefix(160)) }
         else if let number = value as? NSNumber { node["AXValue"] = number }
     }
-    if let point = axValue(element, kAXPositionAttribute as String, .cgPoint, CGPoint.zero) {
+    if let point = point(element, kAXPositionAttribute as String) {
         node["x"] = point.x
         node["y"] = point.y
     }
-    if let size = axValue(element, kAXSizeAttribute as String, .cgSize, CGSize.zero) {
+    if let size = size(element, kAXSizeAttribute as String) {
         node["w"] = size.width
         node["h"] = size.height
     }
@@ -212,10 +218,10 @@ case "frame":
         fail("no window")
     }
     var origin = CGPoint(x: x, y: y)
-    var size = CGSize(width: w, height: h)
+    var wanted = CGSize(width: w, height: h)
     AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, AXValueCreate(.cgPoint, &origin)!)
-    AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, AXValueCreate(.cgSize, &size)!)
-    let now = axValue(window, kAXSizeAttribute as String, .cgSize, CGSize.zero) ?? .zero
+    AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, AXValueCreate(.cgSize, &wanted)!)
+    let now = size(window, kAXSizeAttribute as String) ?? .zero
     print("frame: \(Int(now.width))x\(Int(now.height))")
 
 case "winid":

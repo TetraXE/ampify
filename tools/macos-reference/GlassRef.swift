@@ -67,8 +67,8 @@ func flat(_ value: Any) -> String {
     if CFGetTypeID(object) == CGColor.typeID {
         let colour = object as! CGColor
         let parts = colour.components ?? []
-        return "CGColor(" + parts.map { String(format: "%.4f", $0) }.joined(separator: ", ") + " space=" +
-            (colour.colorSpace?.name as String? ?? "?") + ")"
+        let space: String = colour.colorSpace?.name.map { $0 as String } ?? "?"
+        return "CGColor(" + parts.map { String(format: "%.4f", $0) }.joined(separator: ", ") + " space=" + space + ")"
     }
     if let array = value as? [Any] { return "[" + array.map(flat).joined(separator: ", ") + "]" }
     return "\(value)"
